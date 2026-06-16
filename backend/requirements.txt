@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+mcp==1.24.0
+google-generativeai
+google-adk
+httpx
+python-dotenv
+starlette<1,>=0.49.1
+google-cloud-aiplatform

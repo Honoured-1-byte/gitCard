@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Dev Card | Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #090d10;
+            --bg-sidebar: #0d1117;
+            --border-color: #30363d;
+            --text-primary: #f0f6fc;
+            --text-secondary: #8b949e;
+            --accent-green: #238636;
+            --accent-green-hover: #2ea043;
+            --accent-blue: #58a6ff;
+            --input-bg: #0d1117;
+            --panel-bg: rgba(22, 27, 34, 0.5);
+            --font-main: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 2px 2px, rgba(48, 54, 61, 0.3) 1px, transparent 0);
+            background-size: 24px 24px;
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            min-height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* Responsive Layout */
+        .dashboard {
+            display: flex;
+            width: 100%;
+            height: 100vh;
+        }
+
+        /* Sidebar / Controls */
+        .sidebar {
+            width: 40%;
+            max-width: 480px;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            padding: 60px 48px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        /* Preview Panel */
+        .preview-panel {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            position: relative;
+            background: radial-gradient(circle at 50% 50%, rgba(88, 166, 255, 0.05) 0%, transparent 70%);
+        }
+
+        /* Typography */
+        h1 {
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 12px;
+            background: linear-gradient(to bottom right, #fff 50%, #8b949e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subheadline {
+            color: var(--text-secondary);
+            font-size: 16px;
+            line-height: 1.5;
+            margin-bottom: 40px;
+        }
+
+        /* Input Styles */
+        .control-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        input {
+            width: 100%;
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 12px 16px;
+            color: white;
+            font-size: 16px;
+            font-family: var(--font-mono);
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.2);
+        }
+
+        /* Button Styles */
+        .generate-btn {
+            background-color: var(--accent-green);
+            color: white;
+            border: 1px solid rgba(240, 246, 252, 0.1);
+            border-radius: 6px;
+            padding: 14px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .generate-btn:hover {
+            background-color: var(--accent-green-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(35, 134, 54, 0.3);
+        }
+
+        .generate-btn:active {
+            transform: translateY(0);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Empty State */
+        .empty-state {
+            width: 100%;
+            max-width: 500px;
+            height: 300px;
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .empty-state svg {
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        /* Card Mount */
+        #card-mount {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            animation: cardReveal 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes cardReveal {
+            from { opacity: 0; transform: scale(0.95) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        /* Result Area */
+        #result-area {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+        }
+
+        /* Action Buttons */
+        .actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background: #21262d;
+            border-color: #8b949e;
+        }
+
+        /* Loading Skeleton */
+        #loading-state {
+            width: 100%;
+            max-width: 440px;
+            padding: 32px;
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            display: none;
+        }
+
+        .skeleton {
+            background: linear-gradient(90deg, #161b22 25%, #21262d 50%, #161b22 75%);
+            background-size: 200% 100%;
+            animation: pulse 1.5s infinite linear;
+            border-radius: 4px;
+        }
+
+        @keyframes pulse {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .sk-avatar { width: 64px; height: 64px; border-radius: 50%; margin-bottom: 24px; }
+        .sk-title { height: 20px; width: 60%; margin-bottom: 16px; }
+        .sk-text { height: 12px; width: 100%; margin-bottom: 8px; }
+        .sk-text.short { width: 40%; }
+
+        /* Error View */
+        #error-view {
+            color: #ff7b72;
+            font-size: 13px;
+            margin-top: 12px;
+            padding: 8px 12px;
+            background: rgba(248, 81, 73, 0.1);
+            border-radius: 6px;
+            border: 1px solid rgba(248, 81, 73, 0.2);
+            display: none;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #238636;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-weight: 600;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 1000;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+
+        /* Responsive Mobile */
+        @media (max-width: 900px) {
+            body { overflow: auto; }
+            .dashboard { flex-direction: column; height: auto; }
+            .sidebar { width: 100%; max-width: none; padding: 40px 24px; border-right: none; border-bottom: 1px solid var(--border-color); }
+            .preview-panel { padding: 40px 20px; min-height: 400px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar: Controls -->
+        <aside class="sidebar">
+            <header>
+                <h1>GitHub Dev Card</h1>
+                <p class="subheadline">Generate a premium developer persona card based on your GitHub profile and contributions.</p>
+            </header>
+
+            <div class="control-group">
+                <label for="username">GitHub Username</label>
+                <div class="input-wrapper">
+                    <input type="text" id="username" placeholder="e.g. torvalds" spellcheck="false" autocomplete="off">
+                </div>
+                <div id="error-view"></div>
+            </div>
+
+            <button id="generate-btn" class="generate-btn" onclick="handleGenerate()">
+                <svg width="18" height="18" fill="currentColor" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+                <span id="btn-text">Generate Card</span>
+            </button>
+        </aside>
+
+        <!-- Main: Preview -->
+        <main class="preview-panel">
+            <!-- Initial Empty State -->
+            <div id="empty-state" class="empty-state">
+                <svg width="40" height="40" fill="currentColor" viewBox="0 0 16 16"><path d="M5.525 7.646a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L4.464 8 1.817 5.354a.5.5 0 0 1 .708-.708l3 3zM1 1h14v14H1V1zm1 1v12h12V2H2z"/><path d="M6 10.5a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 0 1h-3a.5.5 0 0 1-.5-.5z"/></svg>
+                <span>Your dev persona will render here...</span>
+            </div>
+
+            <!-- Loading Skeleton -->
+            <div id="loading-state">
+                <div class="skeleton sk-avatar"></div>
+                <div class="skeleton sk-title"></div>
+                <div class="skeleton sk-text"></div>
+                <div class="skeleton sk-text"></div>
+                <div class="skeleton sk-text short"></div>
+            </div>
+
+            <!-- Result Display -->
+            <div id="result-area">
+                <div id="card-mount"></div>
+                <div class="actions">
+                    <button class="btn-secondary" onclick="copyLink()">
+                        <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M4.715 6.542 3.343 7.914a3 3 0 1 0 4.243 4.243l1.828-1.829A3 3 0 0 0 8.586 5.5L8 6.086a1.002 1.002 0 0 0-.154.199 2 2 0 0 1 .861 3.337L6.88 11.45a2 2 0 1 1-2.83-2.83l.793-.792a4.018 4.018 0 0 1-.128-1.287z"/><path d="M6.586 4.672A3 3 0 0 0 7.414 9.5l.775-.776a2 2 0 0 1-.896-3.346L9.12 3.55a2 2 0 1 1 2.83 2.83l-.793.792c.112.42.155.855.128 1.287l1.372-1.372a3 3 0 1 0-4.243-4.243L6.586 4.672z"/></svg>
+                        Copy Share Link
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="toast" class="toast">Link copied to clipboard!</div>
+
+    <script>
+        const API_BASE = "";
+        let lastUsername = "";
+
+        async function handleGenerate() {
+            const input = document.getElementById('username');
+            const username = input.value.trim();
+            if (!username) return;
+
+            const btn = document.getElementById('generate-btn');
+            const btnText = document.getElementById('btn-text');
+            const errorView = document.getElementById('error-view');
+            const loader = document.getElementById('loading-state');
+            const emptyState = document.getElementById('empty-state');
+            const resultArea = document.getElementById('result-area');
+            const mount = document.getElementById('card-mount');
+
+            // UI Initial State
+            btn.disabled = true;
+            btnText.innerText = "Generating...";
+            errorView.style.display = 'none';
+            resultArea.style.display = 'none';
+            emptyState.style.display = 'none';
+            loader.style.display = 'block';
+
+            try {
+                const response = await fetch(`${API_BASE}/generate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.detail || "Unable to find this GitHub user.");
+                }
+
+                mount.innerHTML = data.html;
+                lastUsername = username;
+                
+                loader.style.display = 'none';
+                resultArea.style.display = 'flex';
+            } catch (err) {
+                loader.style.display = 'none';
+                emptyState.style.display = 'flex';
+                errorView.innerText = err.message;
+                errorView.style.display = 'block';
+            } finally {
+                btn.disabled = false;
+                btnText.innerText = "Generate Card";
+            }
+        }
+
+        function copyLink() {
+            const link = `${window.location.origin}${API_BASE}/card/${lastUsername}`;
+            navigator.clipboard.writeText(link).then(() => {
+                const toast = document.getElementById('toast');
+                toast.classList.add('show');
+                setTimeout(() => toast.classList.remove('show'), 3000);
+            });
+        }
+
+        // Enter key support
+        document.getElementById('username').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleGenerate();
+        });
+    </script>
+</body>
+</html>

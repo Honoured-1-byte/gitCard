@@ -1,0 +1,56 @@
+
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <style>
+            .card {
+                background: #0a0a0a;
+                color: #00ff41;
+                border: 2px solid #00ff41;
+                border-radius: 12px;
+                padding: 24px;
+                width: 400px;
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            }
+            .header { display: flex; align-items: center; margin-bottom: 20px; }
+            .avatar { width: 80px; height: 80px; border-radius: 50%; margin-right: 20px; border: 2px solid #00ff41; }
+            .vibe { font-style: italic; margin-bottom: 15px; font-size: 0.9em; }
+            .badge {
+                background: #00ff41;
+                color: white;
+                padding: 4px 8px;
+                border-radius: 4px;
+                font-size: 12px;
+                margin-right: 5px;
+            }
+            .stats { display: flex; justify-content: space-between; margin-top: 15px; font-size: 0.8em; border-top: 1px solid #00ff41; padding-top: 10px; }
+            .repos { margin-top: 20px; }
+            .repo { margin-bottom: 10px; font-size: 0.85em; border-left: 3px solid #00ff41; padding-left: 10px; }
+            h2 { margin: 0; color: #00ff41; }
+        </style>
+    </head>
+    <body>
+        <div class="card">
+            <div class="header">
+                <img src="https://avatars.githubusercontent.com/u/1024025?v=4" class="avatar">
+                <div>
+                    <h2>Linus Torvalds</h2>
+                    <p>@torvalds</p>
+                </div>
+            </div>
+            <p class="vibe">"A foundational figure in computing, this developer possesses an unparalleled drive for creating robust, low-level systems, tempered with a pragmatic, hands-on approach to personal projects."</p>
+            <div class="skills"><span class="badge">Kernel Engineering</span><span class="badge">Low-level Systems Programming</span><span class="badge">Electronics & Hardware Design</span></div>
+            <div class="stats">
+                <span>📦 11 Repos</span>
+                <span>👥 303914 Followers</span>
+            </div>
+            <div class="repos">
+                <strong>Top Repositories:</strong>
+                <div class="repo"><strong>linux</strong> (233924⭐) - C<br><small>Linux kernel source tree</small></div><div class="repo"><strong>AudioNoise</strong> (4371⭐) - C<br><small>Random digital audio effects</small></div><div class="repo"><strong>uemacs</strong> (2029⭐) - C<br><small>Random version of microemacs with my private modificatons</small></div>
+            </div>
+            <p style="font-size: 0.7em; margin-top: 15px; opacity: 0.8;">💡 Despite being the architect of the world's most ubiquitous operating system kernel, he also delves into hobby electronics, designing guitar pedals and learning analog circuits.</p>
+        </div>
+    </body>
+    </html>
+    
